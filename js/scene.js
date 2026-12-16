@@ -163,7 +163,7 @@ export function createStarlightScene(container, onPhotoClick, onStarWish) {
       const rimMesh = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), rimMat);
       rimMesh.position.z = 0.014;
 
-      const picMat = new THREE.MeshBasicMaterial({ color: 0xdddddd });
+      const picMat = new THREE.MeshBasicMaterial({ color: 0x1d1811 });
       const picMesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), picMat);
       picMesh.position.set(0, -fh * 0.058, 0.004);
       picMesh.userData = { photoIndex: idx, item };
@@ -187,8 +187,16 @@ export function createStarlightScene(container, onPhotoClick, onStarWish) {
         picMat.map = tex;
         picMat.needsUpdate = true;
       };
-      loader.load(item.url, applyTex, undefined, () => {
+      const thumbUrl = item.thumbUrl || item.url;
+      const loadFallback = () => {
         if (item.fallbackUrl) loader.load(item.fallbackUrl, applyTex);
+      };
+      loader.load(thumbUrl, applyTex, undefined, () => {
+        if (thumbUrl !== item.url) {
+          loader.load(item.url, applyTex, undefined, loadFallback);
+        } else {
+          loadFallback();
+        }
       });
 
       const nebAng = idx * 2.39996, nebR = 6.8 + (idx % 3) * 2.0;

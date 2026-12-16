@@ -2,6 +2,10 @@
 photos/*
 !photos/manifest.json
 !photos/notes.json
+!photos/thumbs/
+!photos/thumbs/**
+!photos/view/
+!photos/view/**
 !photos/把你的照片拖进这里.txt
 
 .DS_Store

@@ -178,13 +178,23 @@ function refreshNotePreview(id, publicNote = '') {
 function fillPolaroidContent(idx) {
   const item = app.photos[idx];
   polaroidCard.classList.remove('flipped');
-  polaroidImg.onerror = () => {
-    polaroidImg.onerror = null;
-    polaroidImg.src = item.fallbackUrl;
-    if (polaroidBgImg) polaroidBgImg.src = item.fallbackUrl;
+  const fullUrl = item.url;
+  const viewUrl = item.viewUrl || fullUrl;
+  let usingFullImage = viewUrl === fullUrl;
+  const applyPhotoUrl = (url) => {
+    polaroidImg.src = url;
+    if (polaroidBgImg) polaroidBgImg.src = url;
   };
-  polaroidImg.src = item.url;
-  if (polaroidBgImg) polaroidBgImg.src = item.url;
+  polaroidImg.onerror = () => {
+    if (!usingFullImage) {
+      usingFullImage = true;
+      applyPhotoUrl(fullUrl);
+      return;
+    }
+    polaroidImg.onerror = null;
+    if (item.fallbackUrl) applyPhotoUrl(item.fallbackUrl);
+  };
+  applyPhotoUrl(viewUrl);
   $('polaroidTitle').textContent = `✦ ${item.title}`;
   $('polaroidBackTitle').textContent = `✦ ${item.title} 手记`;
   const notes = loadPhotoNotes();
