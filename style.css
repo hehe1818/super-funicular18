@@ -399,13 +399,14 @@ html, body {
 }
 .star-wish.show {
   visibility: visible;
-  animation: starWishReveal 9s ease both;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  filter: blur(0);
+  animation: starWishReveal 1.6s ease both;
 }
 @keyframes starWishReveal {
   0% { opacity: 0; transform: translate(-50%, 9px); filter: blur(8px); }
-  14% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
-  74% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
-  100% { opacity: 0; transform: translate(-50%, -7px); filter: blur(4px); }
+  100% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
 }
 .star-wish-to {
   font-family: Georgia, "Times New Roman", serif;
@@ -424,7 +425,7 @@ html, body {
   text-shadow: 0 0 18px rgba(255, 216, 132, .38), 0 2px 12px rgba(0, 0, 0, .92);
 }
 
-/* 屏幕较宽时，标题暂时让位，把干净的夜空留给星语 */
+/* 屏幕较宽时，标题让位，把干净的夜空留给常驻星语 */
 @media (min-width: 720px) {
   body.wish-active .top-header { opacity: 0; }
   .star-wish { top: clamp(28px, 4.4vh, 52px); }

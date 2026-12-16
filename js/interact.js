@@ -16,25 +16,15 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
 }
 
-// 星语：烟花结束后由场景自动唤出，点击树顶星可再次唤出
+// 星语：烟花结束后由场景自动唤出；一旦出现就永久保留，不再淡出或切换
 const starWishEl = $('starWish');
+let starWishShown = false;
 function showStarWish() {
-  if (!starWishEl) return;
-  starWishEl.classList.remove('show');
-  document.body.classList.add('wish-active');
-  void starWishEl.offsetWidth;
+  if (!starWishEl || starWishShown) return;
+  starWishShown = true;
   starWishEl.classList.add('show');
+  document.body.classList.add('wish-active');
 }
-function hideStarWish() {
-  starWishEl?.classList.remove('show');
-  document.body.classList.remove('wish-active');
-}
-starWishEl?.addEventListener('animationend', (e) => {
-  if (e.target === starWishEl) {
-    starWishEl.classList.remove('show');
-    document.body.classList.remove('wish-active');
-  }
-});
 
 let currentPhotoIdx = -1;
 let photoOpen = false;
@@ -118,7 +108,6 @@ $('bottomBar').addEventListener('click', (e) => {
 
 function triggerReplay() {
   if (photoOpen) closePolaroid();
-  hideStarWish();
   selectShape('tree');
   app.replayIntro();
   showToast('银河缓缓绽开，领航星盘旋点亮圣诞树 ✦');
