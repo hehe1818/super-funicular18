@@ -377,3 +377,52 @@ html, body {
   .dock { top: auto; bottom: 72px; right: 12px; left: 12px; width: auto; transform: none; max-height: 40vh; overflow-y: auto; }
   .dock.ui-hidden { transform: translateY(20px); }
 }
+
+/* 烟花散场后的星语：只占一条很小的星空，不挡树和照片 */
+.star-wish {
+  position: fixed;
+  top: calc(min(86vw, 560px) * 0.175);
+  left: 50%;
+  z-index: 9;
+  width: min(90vw, 560px);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 9px);
+  filter: blur(8px);
+  will-change: opacity, transform, filter;
+}
+.star-wish.show {
+  visibility: visible;
+  animation: starWishReveal 9s ease both;
+}
+@keyframes starWishReveal {
+  0% { opacity: 0; transform: translate(-50%, 9px); filter: blur(8px); }
+  14% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
+  74% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
+  100% { opacity: 0; transform: translate(-50%, -7px); filter: blur(4px); }
+}
+.star-wish-to {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(11px, 2.9vw, 15px);
+  letter-spacing: .12em;
+  color: rgba(255, 239, 205, .78);
+  margin-right: .45em;
+}
+.star-wish-body {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+  font-size: clamp(12px, 3.25vw, 15.5px);
+  line-height: 1.55;
+  letter-spacing: .11em;
+  color: #ffedc4;
+  text-shadow: 0 0 18px rgba(255, 216, 132, .38), 0 2px 12px rgba(0, 0, 0, .92);
+}
+
+/* 屏幕较宽时，标题暂时让位，把干净的夜空留给星语 */
+@media (min-width: 720px) {
+  body.wish-active .top-header { opacity: 0; }
+  .star-wish { top: clamp(28px, 4.4vh, 52px); }
+}

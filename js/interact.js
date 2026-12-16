@@ -16,11 +16,31 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
 }
 
+// 星语：烟花结束后由场景自动唤出，也可以点击树顶星重播
+const starWishEl = $('starWish');
+function showStarWish() {
+  if (!starWishEl) return;
+  starWishEl.classList.remove('show');
+  document.body.classList.add('wish-active');
+  void starWishEl.offsetWidth;
+  starWishEl.classList.add('show');
+}
+function hideStarWish() {
+  starWishEl?.classList.remove('show');
+  document.body.classList.remove('wish-active');
+}
+starWishEl?.addEventListener('animationend', (e) => {
+  if (e.target === starWishEl) {
+    starWishEl.classList.remove('show');
+    document.body.classList.remove('wish-active');
+  }
+});
+
 let currentPhotoIdx = -1;
 let photoOpen = false;
 let photoAnimTimer = null;
 
-const app = createStarlightScene(container, (idx) => openPolaroid(idx));
+const app = createStarlightScene(container, (idx) => openPolaroid(idx), showStarWish);
 
 // 启动时自动加载 photos/ 文件夹 + 浏览器本地导入的回忆照片（空相册也能优雅运行）
 async function syncPhotos(silent = true) {
@@ -61,7 +81,9 @@ window.addEventListener('pointermove', (e) => {
   lastX = e.clientX; lastY = e.clientY;
 });
 window.addEventListener('pointerup', (e) => {
-  if (dragging && !moved) app.hitTestPhoto(e.clientX, e.clientY);
+  if (dragging && !moved) {
+    if (!app.hitTestTopStar(e.clientX, e.clientY)) app.hitTestPhoto(e.clientX, e.clientY);
+  }
   dragging = false;
 });
 container.addEventListener('wheel', (e) => {
@@ -96,6 +118,7 @@ $('bottomBar').addEventListener('click', (e) => {
 
 function triggerReplay() {
   if (photoOpen) closePolaroid();
+  hideStarWish();
   selectShape('tree');
   app.replayIntro();
   showToast('银河缓缓绽开，领航星盘旋点亮圣诞树 ✦');

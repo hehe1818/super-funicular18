@@ -27,8 +27,9 @@ const LEAD_START = 1.6;   // 银河绽开近半时，领航星从容起飞
 const LEAD_DUR = 7.8;     // 领航星优雅缓慢盘旋上升耗时（比之前慢一倍）
 const LEAD_END = LEAD_START + LEAD_DUR; // 9.4s 落定树顶
 const OPENING_FIREWORKS_END = 16.0; // 打开页面后自动漫天烟花的展示时长（秒）
+const STAR_WISH_AT = OPENING_FIREWORKS_END + 2.5; // 烟花落幕后约 2.5 秒，浮现树顶星语
 
-export function createStarlightScene(container, onPhotoClick) {
+export function createStarlightScene(container, onPhotoClick, onStarWish) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#040b1e');
   scene.fog = new THREE.FogExp2('#040b1e', 0.011);
@@ -205,6 +206,12 @@ export function createStarlightScene(container, onPhotoClick) {
   // 主题、形态与开场导演状态机
   let activeTheme = 'champagne', activeShape = 'tree', introTime = 0, introLandedBurst = false;
   let openingShowTime = 0, nextOpeningShowAt = 0, openingShowBursts = 0, openingShowDone = false;
+  let starWishAutoShown = false, starWishPulse = 0, topStarOpacity = 0;
+
+  function triggerStarWish() {
+    starWishPulse = 1;
+    if (typeof onStarWish === 'function') onStarWish();
+  }
 
   function replayIntro() {
     introTime = 0;
@@ -213,6 +220,8 @@ export function createStarlightScene(container, onPhotoClick) {
     nextOpeningShowAt = 0;
     openingShowBursts = 0;
     openingShowDone = false;
+    starWishAutoShown = false;
+    starWishPulse = 0;
     treeMat.uniforms.uGrow.value = 0;
     treeMat.uniforms.uSweep.value = 0;
     seaMat.uniforms.uSeaReveal.value = 0;
@@ -317,6 +326,20 @@ export function createStarlightScene(container, onPhotoClick) {
     const hits = raycaster.intersectObjects(photoMeshes, false);
     if (hits.length && hits[0].object.userData.photoIndex !== undefined) {
       onPhotoClick(hits[0].object.userData.photoIndex);
+      return true;
+    }
+    return false;
+  }
+
+  const topStarWorld = new THREE.Vector3();
+  function hitTestTopStar(clientX, clientY) {
+    if (!polaris.group.visible || topStarOpacity < 0.25) return false;
+    polaris.group.getWorldPosition(topStarWorld);
+    pointer.x = (clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    if (raycaster.ray.distanceSqToPoint(topStarWorld) <= 1.8 * 1.8) {
+      triggerStarWish();
       return true;
     }
     return false;
@@ -429,8 +452,16 @@ export function createStarlightScene(container, onPhotoClick) {
       }
     }
 
+    if (!starWishAutoShown && openingShowTime >= STAR_WISH_AT) {
+      starWishAutoShown = true;
+      triggerStarWish();
+    }
+
+    starWishPulse = Math.max(0, starWishPulse - dt * 0.8);
+    const starWishEase = starWishPulse * starWishPulse;
+    topStarOpacity = starOpacity;
     invRootQuat.copy(root.quaternion).invert();
-    polaris.update(elapsed, starOpacity, starScale, invRootQuat, camera.quaternion);
+    polaris.update(elapsed, Math.min(1, starOpacity + starWishEase * 0.2), starScale * (1 + starWishEase * 0.28), invRootQuat, camera.quaternion);
 
     const posArr = treeGeo.attributes.position.array;
     const speed = Math.min(1, dt * 3.6);
@@ -462,7 +493,7 @@ export function createStarlightScene(container, onPhotoClick) {
     triggerSanta: () => santa.launchSanta(),
     spawnFirework: () => effects.spawnFirework(),
     launchWishStar: () => effects.launchWishStar(activeTheme),
-    hitTestPhoto, ctrl,
+    hitTestPhoto, hitTestTopStar, ctrl,
     get photos() { return photos; },
   };
 }
