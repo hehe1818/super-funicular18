@@ -1,4 +1,4 @@
-// 星钻圣诞树 · 通用开源相册引擎（自动读取 photos/manifest.json + 浏览器 IndexedDB 持久化用户上传照片）
+// 星钻圣诞树 · 通用开源相册引擎（自动读取 photos/manifest.json、photos/notes.json + 浏览器 IndexedDB 持久化用户上传照片）
 
 const DB_NAME = 'xinzuan_tree_photos_v1';
 const STORE_NAME = 'uploads';
@@ -72,6 +72,19 @@ export async function clearUploadedPhotos() {
   } catch {}
 }
 
+// 所有访客都可见的公开手记：{ "照片文件名.jpg": "写在照片背面的话" }
+export async function loadPublicNotes() {
+  try {
+    const res = await fetch(`./photos/notes.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) return {};
+    const obj = await res.json();
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+    return obj;
+  } catch {
+    return {};
+  }
+}
+
 // 优先读取启动脚本自动生成的 ./photos/manifest.json；完全没有也不报错，兼容任何开源空仓库
 export async function loadFolderPhotos() {
   try {
@@ -81,6 +94,7 @@ export async function loadFolderPhotos() {
     if (!Array.isArray(arr)) return [];
     return arr.map((filename, idx) => ({
       id: `folder-${filename}`,
+      fileName: filename,
       title: `回忆 #${idx + 1}`,
       url: `./photos/${encodeURIComponent(filename)}`,
       source: 'folder',
@@ -91,11 +105,18 @@ export async function loadFolderPhotos() {
 }
 
 export async function loadAllPhotos() {
-  const [folderList, uploadList] = await Promise.all([loadFolderPhotos(), loadUploadedPhotos()]);
+  const [folderList, uploadList, publicNotes] = await Promise.all([
+    loadFolderPhotos(),
+    loadUploadedPhotos(),
+    loadPublicNotes(),
+  ]);
   const all = [...folderList, ...uploadList];
   return all.map((item, idx) => ({
     ...item,
     index: idx,
     title: item.source === 'folder' ? `回忆 #${idx + 1}` : item.title,
+    note: item.source === 'folder' && Object.prototype.hasOwnProperty.call(publicNotes, item.fileName)
+      ? (typeof publicNotes[item.fileName] === 'string' ? publicNotes[item.fileName] : '')
+      : '',
   }));
 }

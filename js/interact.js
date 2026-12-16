@@ -142,9 +142,10 @@ const polaroidImg = $('polaroidImg');
 const polaroidBgImg = $('polaroidBgImg');
 const noteInput = $('photoNoteInput');
 
-function refreshNotePreview(id) {
+function refreshNotePreview(id, publicNote = '') {
   const notes = loadPhotoNotes();
-  const txt = (notes[id] || '').trim();
+  const hasLocal = Object.prototype.hasOwnProperty.call(notes, id);
+  const txt = String(hasLocal ? notes[id] : (publicNote || '')).trim();
   const hintEl = document.querySelector('.polaroid-hint');
   if (hintEl) {
     hintEl.textContent = txt ? `✎ 「${txt.slice(0, 14)}${txt.length > 14 ? '…' : ''}」` : '轻点照片翻面写手记';
@@ -164,9 +165,13 @@ function fillPolaroidContent(idx) {
   $('polaroidTitle').textContent = `✦ ${item.title}`;
   $('polaroidBackTitle').textContent = `✦ ${item.title} 手记`;
   const notes = loadPhotoNotes();
-  noteInput.value = notes[item.id] || '';
-  $('noteSavedTip').textContent = notes[item.id] ? '已从本机读取 ✓' : '写完自动保存在本机';
-  refreshNotePreview(item.id);
+  const hasLocal = Object.prototype.hasOwnProperty.call(notes, item.id);
+  const publicNote = item.note || '';
+  noteInput.value = hasLocal ? notes[item.id] : publicNote;
+  $('noteSavedTip').textContent = hasLocal
+    ? '已从本机读取 ✓'
+    : (publicNote ? '公开手记 · 你的修改只保存在本机' : '写完自动保存在本机');
+  refreshNotePreview(item.id, publicNote);
 }
 
 function setFlyOrigin(idx) {
@@ -277,8 +282,8 @@ noteInput.addEventListener('input', () => {
   if (currentPhotoIdx < 0) return;
   const item = app.photos[currentPhotoIdx];
   savePhotoNote(item.id, noteInput.value);
-  $('noteSavedTip').textContent = '已自动保存 ✓';
-  refreshNotePreview(item.id);
+  $('noteSavedTip').textContent = '已保存在本机 ✓';
+  refreshNotePreview(item.id, item.note || '');
 });
 
 window.addEventListener('keydown', (e) => {
