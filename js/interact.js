@@ -1,7 +1,7 @@
 // 星钻圣诞树 · 交互控制、照片 360° 旋飞出入、钻石银河雨、音乐律动与精准手势对接
 import { createStarlightScene } from './scene.js';
 import { createGestureController } from './gestures.js';
-import { loadPhotoNotes, savePhotoNote, loadWishes, saveWish } from './config.js';
+import { loadWishes, saveWish } from './config.js';
 import { loadAllPhotos, saveUploadedFiles, clearUploadedPhotos } from './photoStore.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,21 +16,52 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
 }
 
-// 星语：烟花结束后由场景自动唤出，也可以点击树顶星重播
+// 星语：烟花结束后由场景自动唤出；首次出现先显示 Merry Christmas 再自动回到祝福语，
+// 点击可在两个状态间切换；点击树顶星可再次唤出。
 const starWishEl = $('starWish');
+const starWishBlessingEl = starWishEl?.querySelector('.star-wish-blessing');
+const starWishMerryEl = starWishEl?.querySelector('.star-wish-merry');
+let starWishFirstReveal = true;
+let starWishRevertTimer = null;
+
+function setStarWishState(state) {
+  if (!starWishEl) return;
+  const showMerry = state === 'merry';
+  starWishEl.dataset.state = showMerry ? 'merry' : 'blessing';
+  starWishMerryEl?.setAttribute('aria-hidden', String(!showMerry));
+  starWishBlessingEl?.setAttribute('aria-hidden', String(showMerry));
+}
+
 function showStarWish() {
   if (!starWishEl) return;
+  clearTimeout(starWishRevertTimer);
+  if (starWishFirstReveal) {
+    setStarWishState('merry');
+    starWishFirstReveal = false;
+    starWishRevertTimer = setTimeout(() => {
+      if (starWishEl.classList.contains('show')) setStarWishState('blessing');
+    }, 3000);
+  } else {
+    setStarWishState('blessing');
+  }
   starWishEl.classList.remove('show');
   document.body.classList.add('wish-active');
   void starWishEl.offsetWidth;
   starWishEl.classList.add('show');
 }
 function hideStarWish() {
+  clearTimeout(starWishRevertTimer);
   starWishEl?.classList.remove('show');
   document.body.classList.remove('wish-active');
 }
+starWishEl?.addEventListener('click', () => {
+  if (!starWishEl.classList.contains('show')) return;
+  clearTimeout(starWishRevertTimer);
+  setStarWishState(starWishEl.dataset.state === 'merry' ? 'blessing' : 'merry');
+});
 starWishEl?.addEventListener('animationend', (e) => {
   if (e.target === starWishEl) {
+    clearTimeout(starWishRevertTimer);
     starWishEl.classList.remove('show');
     document.body.classList.remove('wish-active');
   }
@@ -163,15 +194,13 @@ const polaroidStage = $('polaroidStage');
 const polaroidCard = $('polaroidCard');
 const polaroidImg = $('polaroidImg');
 const polaroidBgImg = $('polaroidBgImg');
-const noteInput = $('photoNoteInput');
+const noteView = $('photoNoteView');
 
-function refreshNotePreview(id, publicNote = '') {
-  const notes = loadPhotoNotes();
-  const hasLocal = Object.prototype.hasOwnProperty.call(notes, id);
-  const txt = String(hasLocal ? notes[id] : (publicNote || '')).trim();
+function refreshNotePreview(publicNote = '') {
+  const txt = String(publicNote || '').trim();
   const hintEl = document.querySelector('.polaroid-hint');
   if (hintEl) {
-    hintEl.textContent = txt ? `✎ 「${txt.slice(0, 14)}${txt.length > 14 ? '…' : ''}」` : '轻点照片翻面写手记';
+    hintEl.textContent = txt ? `✎ 「${txt.slice(0, 14)}${txt.length > 14 ? '…' : ''}」` : '轻点照片翻面看留言';
   }
 }
 
@@ -196,15 +225,13 @@ function fillPolaroidContent(idx) {
   };
   applyPhotoUrl(viewUrl);
   $('polaroidTitle').textContent = `✦ ${item.title}`;
-  $('polaroidBackTitle').textContent = `✦ ${item.title} 手记`;
-  const notes = loadPhotoNotes();
-  const hasLocal = Object.prototype.hasOwnProperty.call(notes, item.id);
+  $('polaroidBackTitle').textContent = `✦ ${item.title} 留言`;
   const publicNote = item.note || '';
-  noteInput.value = hasLocal ? notes[item.id] : publicNote;
-  $('noteSavedTip').textContent = hasLocal
-    ? '已从本机读取 ✓'
-    : (publicNote ? '公开手记 · 你的修改只保存在本机' : '写完自动保存在本机');
-  refreshNotePreview(item.id, publicNote);
+  noteView.textContent = publicNote || '这张照片还没有留言';
+  noteView.classList.toggle('empty', !publicNote);
+  noteView.scrollTop = 0;
+  refreshNotePreview(publicNote);
+  $('flipPhotoBtn').textContent = '↻ 翻面看留言';
 }
 
 function setFlyOrigin(idx) {
@@ -289,11 +316,11 @@ $('randomPhotoBtn').addEventListener('click', nextSequentialPhoto);
 $('quickPhotoBtn').addEventListener('click', nextSequentialPhoto);
 function flipToBack() {
   polaroidCard.classList.add('flipped');
-  setTimeout(() => noteInput.focus(), 380);
+  $('flipPhotoBtn').textContent = '↻ 翻回照片';
 }
 function flipToFront() {
   polaroidCard.classList.remove('flipped');
-  noteInput.blur();
+  $('flipPhotoBtn').textContent = '↻ 翻面看留言';
 }
 
 $('prevPhotoBtn').addEventListener('click', () => openPolaroid(currentPhotoIdx - 1));
@@ -308,16 +335,15 @@ $('fitPhotoBtn').addEventListener('click', () => {
 });
 $('flipBackBtn').addEventListener('click', (e) => { e.stopPropagation(); flipToFront(); });
 $('polaroidWindow').addEventListener('click', flipToBack);
+noteView.addEventListener('click', flipToFront);
+noteView.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    flipToFront();
+  }
+});
 $('closePhotoBtn').addEventListener('click', closePolaroid);
 photoModal.addEventListener('click', (e) => { if (e.target === photoModal) closePolaroid(); });
-
-noteInput.addEventListener('input', () => {
-  if (currentPhotoIdx < 0) return;
-  const item = app.photos[currentPhotoIdx];
-  savePhotoNote(item.id, noteInput.value);
-  $('noteSavedTip').textContent = '已保存在本机 ✓';
-  refreshNotePreview(item.id, item.note || '');
-});
 
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;

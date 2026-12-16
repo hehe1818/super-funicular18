@@ -328,7 +328,7 @@ html, body {
 
 .back-paper {
   position: absolute;
-  padding: 0; cursor: text;
+  padding: 0; cursor: default;
   background: #fffcf7;
 }
 .note-paper-bg {
@@ -345,13 +345,16 @@ html, body {
 .back-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #7a573d; }
 .mini-btn { border: 1px solid rgba(154, 114, 80, 0.35); background: rgba(255, 250, 242, 0.85); color: #7a573d; border-radius: 999px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
 .mini-btn:hover { background: #fff; border-color: #b4845a; }
-.note-content textarea {
-  flex: 1; width: 100%; border: 0; background: transparent;
+.note-view {
+  flex: 1; width: 100%; min-height: 0;
+  overflow-y: auto; padding-right: 2px;
   color: #4f3828; font-size: 14.5px; line-height: 1.75;
-  resize: none; outline: none; font-family: inherit;
-  user-select: text; -webkit-user-select: text;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  cursor: pointer; outline: none;
+  user-select: none; -webkit-user-select: none;
 }
-.note-content textarea::placeholder { color: rgba(130, 96, 68, 0.52); }
+.note-view.empty { color: rgba(130, 96, 68, 0.52); font-style: italic; }
+.note-view:focus-visible { outline: 2px solid rgba(154, 114, 80, 0.35); outline-offset: 3px; border-radius: 4px; }
 .back-foot { margin-top: 4px; text-align: right; font-size: 10.5px; color: #9c7a5c; }
 
 .polaroid-meta {
@@ -385,7 +388,18 @@ html, body {
   left: 50%;
   z-index: 9;
   width: min(90vw, 560px);
+  display: grid;
+  align-items: center;
+  justify-items: center;
   text-align: center;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -396,13 +410,30 @@ html, body {
 }
 .star-wish.show {
   visibility: visible;
+  pointer-events: auto;
+  cursor: pointer;
   animation: starWishReveal 9s ease both;
 }
+.star-wish:focus-visible { outline: 1px solid rgba(255, 227, 148, 0.45); outline-offset: 6px; }
 @keyframes starWishReveal {
   0% { opacity: 0; transform: translate(-50%, 9px); filter: blur(8px); }
   14% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
   74% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
   100% { opacity: 0; transform: translate(-50%, -7px); filter: blur(4px); }
+}
+.star-wish-face {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+.star-wish[data-state="merry"] .star-wish-merry,
+.star-wish[data-state="blessing"] .star-wish-blessing {
+  opacity: 1;
+  transform: translateY(0);
 }
 .star-wish-to {
   font-family: Georgia, "Times New Roman", serif;
@@ -419,6 +450,16 @@ html, body {
   letter-spacing: .11em;
   color: #ffedc4;
   text-shadow: 0 0 18px rgba(255, 216, 132, .38), 0 2px 12px rgba(0, 0, 0, .92);
+}
+.star-wish-merry {
+  font-family: "Zapfino", "Snell Roundhand", "Apple Chancery", cursive;
+  font-size: clamp(20px, 5.2vw, 30px);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: .02em;
+  color: #ffe9bb;
+  text-shadow: 0 0 18px rgba(255, 216, 132, .35), 0 2px 12px rgba(0, 0, 0, .9);
+  white-space: nowrap;
 }
 
 /* 屏幕较宽时，标题暂时让位，把干净的夜空留给星语 */

@@ -57,7 +57,7 @@ export function createGestureController({ video, camBox, gestureBtn, gestureTag,
     if (video.readyState >= 2 && handLandmarker) {
       const now = performance.now();
 
-      // 正在写手记/写心愿或焦点在输入框时：手势自动静默守护，彻底不打扰敲键盘！
+      // 正在看照片留言/写心愿或焦点在输入框时：手势自动静默守护，彻底不打扰。
       const paused = handlers.isTypingPaused?.() ||
         document.activeElement?.tagName === 'TEXTAREA' ||
         document.activeElement?.tagName === 'INPUT';
