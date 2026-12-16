@@ -24,6 +24,7 @@ function showStarWish() {
   starWishShown = true;
   starWishEl.classList.add('show');
   document.body.classList.add('wish-active');
+  startViewImagePreload();
 }
 
 let currentPhotoIdx = -1;
@@ -39,6 +40,7 @@ async function syncPhotos(silent = true) {
   const hasUploads = list.some((p) => p.source === 'upload');
   $('clearPhotosBtn').hidden = !hasUploads;
   if (!silent) showToast(`已挂上 ${list.length} 张回忆照片 ✦`);
+  if (starWishShown) startViewImagePreload();
 }
 syncPhotos(true);
 
@@ -150,9 +152,46 @@ function toggleUi() {
 const photoModal = $('photoModal');
 const polaroidStage = $('polaroidStage');
 const polaroidCard = $('polaroidCard');
+const polaroidFrame = $('polaroidWindow');
 const polaroidImg = $('polaroidImg');
+const polaroidThumbImg = $('polaroidThumbImg');
 const polaroidBgImg = $('polaroidBgImg');
 const noteView = $('photoNoteView');
+let photoLoadSeq = 0;
+let viewPreloadStarted = false;
+
+// 开场烟花结束后在后台预载 1600px 查看图，点击放大时尽量直接从浏览器缓存读取
+function startViewImagePreload() {
+  if (viewPreloadStarted) return;
+  const conn = navigator.connection;
+  if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) {
+    viewPreloadStarted = true;
+    return;
+  }
+  const urls = app.photos
+    .filter((p) => p.source === 'folder' && p.viewUrl)
+    .map((p) => p.viewUrl);
+  if (!urls.length) return;
+  viewPreloadStarted = true;
+  let cursor = 0;
+  const loadNext = () => {
+    if (cursor >= urls.length) return;
+    const url = urls[cursor++];
+    const loader = new Image();
+    loader.decoding = 'async';
+    if ('fetchPriority' in loader) loader.fetchPriority = 'low';
+    const next = () => {
+      loader.onload = null;
+      loader.onerror = null;
+      loadNext();
+    };
+    loader.onload = next;
+    loader.onerror = next;
+    loader.src = url;
+  };
+  loadNext();
+  loadNext();
+}
 
 function refreshNotePreview(publicNote = '') {
   const txt = String(publicNote || '').trim();
@@ -165,23 +204,55 @@ function refreshNotePreview(publicNote = '') {
 function fillPolaroidContent(idx) {
   const item = app.photos[idx];
   polaroidCard.classList.remove('flipped');
+  const token = ++photoLoadSeq;
   const fullUrl = item.url;
   const viewUrl = item.viewUrl || fullUrl;
-  let usingFullImage = viewUrl === fullUrl;
-  const applyPhotoUrl = (url) => {
+  const previewUrl = item.thumbUrl || (item.source === 'upload' ? fullUrl : '');
+  polaroidFrame.classList.add('photo-loading');
+  polaroidImg.onload = null;
+  polaroidImg.onerror = null;
+
+  // 先显示树上已经加载过的缩略图，高清图加载完成前都不会空白
+  if (previewUrl) {
+    polaroidThumbImg.onerror = () => {
+      if (token !== photoLoadSeq) return;
+      polaroidThumbImg.onerror = null;
+      polaroidThumbImg.removeAttribute('src');
+      polaroidBgImg?.removeAttribute('src');
+    };
+    polaroidThumbImg.src = previewUrl;
+    if (polaroidBgImg) polaroidBgImg.src = previewUrl;
+  } else {
+    polaroidThumbImg.onerror = null;
+    polaroidThumbImg.removeAttribute('src');
+    polaroidBgImg?.removeAttribute('src');
+  }
+
+  const candidates = [];
+  if (viewUrl !== fullUrl) candidates.push(viewUrl);
+  if (fullUrl) candidates.push(fullUrl);
+  if (item.fallbackUrl && !candidates.includes(item.fallbackUrl)) candidates.push(item.fallbackUrl);
+  const tryNext = () => {
+    if (token !== photoLoadSeq) return;
+    const url = candidates.shift();
+    if (!url) return;
+    polaroidImg.onload = () => {
+      if (token !== photoLoadSeq) return;
+      polaroidImg.onload = null;
+      polaroidImg.onerror = null;
+      polaroidFrame.classList.remove('photo-loading');
+      if (!previewUrl && polaroidBgImg) polaroidBgImg.src = url;
+    };
+    polaroidImg.onerror = () => {
+      if (token !== photoLoadSeq) return;
+      polaroidImg.onload = null;
+      polaroidImg.onerror = null;
+      tryNext();
+    };
     polaroidImg.src = url;
-    if (polaroidBgImg) polaroidBgImg.src = url;
   };
-  polaroidImg.onerror = () => {
-    if (!usingFullImage) {
-      usingFullImage = true;
-      applyPhotoUrl(fullUrl);
-      return;
-    }
-    polaroidImg.onerror = null;
-    if (item.fallbackUrl) applyPhotoUrl(item.fallbackUrl);
-  };
-  applyPhotoUrl(viewUrl);
+  tryNext();
+
   $('polaroidTitle').textContent = `✦ ${item.title}`;
   $('polaroidBackTitle').textContent = `✦ ${item.title} 留言`;
   const publicNote = item.note || '';
@@ -206,6 +277,7 @@ function openPolaroid(idx) {
   }
   clearTimeout(photoAnimTimer);
   const nextIdx = (idx + app.photos.length) % app.photos.length;
+  startViewImagePreload();
 
   // 若已在看照片，丝滑 360° 旋出再旋入下一张（绝不卡死）
   if (photoOpen && !photoModal.hidden) {

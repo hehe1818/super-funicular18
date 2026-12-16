@@ -97,7 +97,7 @@ export async function loadFolderPhotos() {
       fileName: filename,
       title: `回忆 #${idx + 1}`,
       url: `./photos/${encodeURIComponent(filename)}`,
-      // 树上只用 512px 缩略图，点开照片时才加载 1600px 查看图；文件不存在时会自动回退到原图
+      // 树上只用 512px 缩略图；点开先用缩略图立即显示，再加载 1600px 查看图（开场结束后后台预载，文件不存在时回退原图）
       thumbUrl: `./photos/thumbs/${encodeURIComponent(filename)}.webp`,
       viewUrl: `./photos/view/${encodeURIComponent(filename)}.webp`,
       source: 'folder',

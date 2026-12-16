@@ -304,11 +304,21 @@ html, body {
   width: 100%; height: 100%;
   object-fit: cover; object-position: center 30%;
   display: block; filter: none;
+  opacity: 1; transition: opacity 0.18s ease;
 }
+.frame-window.photo-loading .window-photo { opacity: 0; }
 .frame-window.fit-contain .window-photo {
   max-width: 100%; max-height: 100%; width: auto; height: auto;
   object-fit: contain;
 }
+/* 先用树上已缓存的 512px 缩略图占位，再无缝覆盖被点开的 1600px 高清查看图 */
+.window-thumb {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 30%;
+  display: block; pointer-events: none;
+}
+.frame-window.fit-contain .window-thumb { object-fit: contain; }
 
 /* 满钻雪花相框上的呼吸真钻十字星芒高光 */
 .frame-glint {
