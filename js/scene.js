@@ -26,6 +26,7 @@ const SEA_DUR = 3.8;      // 银河从漩涡中心慢慢绽开耗时
 const LEAD_START = 1.6;   // 银河绽开近半时，领航星从容起飞
 const LEAD_DUR = 7.8;     // 领航星优雅缓慢盘旋上升耗时（比之前慢一倍）
 const LEAD_END = LEAD_START + LEAD_DUR; // 9.4s 落定树顶
+const OPENING_FIREWORKS_END = 16.0; // 打开页面后自动漫天烟花的展示时长（秒）
 
 export function createStarlightScene(container, onPhotoClick) {
   const scene = new THREE.Scene();
@@ -203,10 +204,15 @@ export function createStarlightScene(container, onPhotoClick) {
 
   // 主题、形态与开场导演状态机
   let activeTheme = 'champagne', activeShape = 'tree', introTime = 0, introLandedBurst = false;
+  let openingShowTime = 0, nextOpeningShowAt = 0, openingShowBursts = 0, openingShowDone = false;
 
   function replayIntro() {
     introTime = 0;
     introLandedBurst = false;
+    openingShowTime = 0;
+    nextOpeningShowAt = 0;
+    openingShowBursts = 0;
+    openingShowDone = false;
     treeMat.uniforms.uGrow.value = 0;
     treeMat.uniforms.uSweep.value = 0;
     seaMat.uniforms.uSeaReveal.value = 0;
@@ -326,11 +332,34 @@ export function createStarlightScene(container, onPhotoClick) {
   const invRootQuat = new THREE.Quaternion();
   const clock = new THREE.Clock();
 
+  // 开场自动烟花：从当前相机画面的上方星空中挑选落点，竖屏/横屏都能铺满
+  const skyNdc = new THREE.Vector3();
+  const skyRay = new THREE.Vector3();
+  function randomSkyOrigin() {
+    camera.updateMatrixWorld();
+    skyNdc.set(
+      (Math.random() * 2 - 1) * 0.82,
+      0.32 + Math.random() * 0.54,
+      0.5
+    ).unproject(camera);
+    skyRay.copy(skyNdc).sub(camera.position).normalize();
+    const targetZ = -4 + Math.random() * 5.5;
+    const hitDistance = (targetZ - camera.position.z) / skyRay.z;
+    return camera.position.clone().addScaledVector(skyRay, hitDistance);
+  }
+
+  function nextOpeningFireworkGap(t) {
+    if (t < 4.5) return 0.36 + Math.random() * 0.16;
+    if (t < 9.5) return 0.72 + Math.random() * 0.3;
+    return 1.15 + Math.random() * 0.55;
+  }
+
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
     introTime += dt;
+    openingShowTime += dt;
 
     treeMat.uniforms.uTime.value = elapsed;
     treeMat.uniforms.uBeat.value = ctrl.beat;
@@ -387,6 +416,18 @@ export function createStarlightScene(container, onPhotoClick) {
     camera.position.z = ctrl.zoom;
     camera.position.y = 7.2 * (ctrl.zoom / 30.2);
     camera.lookAt(0, 2.45, 0);
+
+    // 一打开页面就连续放漫天烟花：先密后疏，约 16 秒后自然收尾
+    if (!openingShowDone && openingShowTime >= nextOpeningShowAt) {
+      if (openingShowTime < OPENING_FIREWORKS_END) {
+        const bursts = openingShowBursts === 0 ? 2 : 1;
+        for (let i = 0; i < bursts; i++) effects.spawnFirework(randomSkyOrigin());
+        openingShowBursts += bursts;
+        nextOpeningShowAt = openingShowTime + nextOpeningFireworkGap(openingShowTime);
+      } else {
+        openingShowDone = true;
+      }
+    }
 
     invRootQuat.copy(root.quaternion).invert();
     polaris.update(elapsed, starOpacity, starScale, invRootQuat, camera.quaternion);
