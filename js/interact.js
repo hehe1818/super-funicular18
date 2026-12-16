@@ -16,52 +16,21 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
 }
 
-// 星语：烟花结束后由场景自动唤出；首次出现先显示 Merry Christmas 再自动回到祝福语，
-// 点击可在两个状态间切换；点击树顶星可再次唤出。
+// 星语：烟花结束后由场景自动唤出，点击树顶星可再次唤出
 const starWishEl = $('starWish');
-const starWishBlessingEl = starWishEl?.querySelector('.star-wish-blessing');
-const starWishMerryEl = starWishEl?.querySelector('.star-wish-merry');
-let starWishFirstReveal = true;
-let starWishRevertTimer = null;
-
-function setStarWishState(state) {
-  if (!starWishEl) return;
-  const showMerry = state === 'merry';
-  starWishEl.dataset.state = showMerry ? 'merry' : 'blessing';
-  starWishMerryEl?.setAttribute('aria-hidden', String(!showMerry));
-  starWishBlessingEl?.setAttribute('aria-hidden', String(showMerry));
-}
-
 function showStarWish() {
   if (!starWishEl) return;
-  clearTimeout(starWishRevertTimer);
-  if (starWishFirstReveal) {
-    setStarWishState('merry');
-    starWishFirstReveal = false;
-    starWishRevertTimer = setTimeout(() => {
-      if (starWishEl.classList.contains('show')) setStarWishState('blessing');
-    }, 3000);
-  } else {
-    setStarWishState('blessing');
-  }
   starWishEl.classList.remove('show');
   document.body.classList.add('wish-active');
   void starWishEl.offsetWidth;
   starWishEl.classList.add('show');
 }
 function hideStarWish() {
-  clearTimeout(starWishRevertTimer);
   starWishEl?.classList.remove('show');
   document.body.classList.remove('wish-active');
 }
-starWishEl?.addEventListener('click', () => {
-  if (!starWishEl.classList.contains('show')) return;
-  clearTimeout(starWishRevertTimer);
-  setStarWishState(starWishEl.dataset.state === 'merry' ? 'blessing' : 'merry');
-});
 starWishEl?.addEventListener('animationend', (e) => {
   if (e.target === starWishEl) {
-    clearTimeout(starWishRevertTimer);
     starWishEl.classList.remove('show');
     document.body.classList.remove('wish-active');
   }

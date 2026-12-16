@@ -388,18 +388,7 @@ html, body {
   left: 50%;
   z-index: 9;
   width: min(90vw, 560px);
-  display: grid;
-  align-items: center;
-  justify-items: center;
   text-align: center;
-  appearance: none;
-  -webkit-appearance: none;
-  border: 0;
-  border-radius: 10px;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -410,30 +399,13 @@ html, body {
 }
 .star-wish.show {
   visibility: visible;
-  pointer-events: auto;
-  cursor: pointer;
   animation: starWishReveal 9s ease both;
 }
-.star-wish:focus-visible { outline: 1px solid rgba(255, 227, 148, 0.45); outline-offset: 6px; }
 @keyframes starWishReveal {
   0% { opacity: 0; transform: translate(-50%, 9px); filter: blur(8px); }
   14% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
   74% { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
   100% { opacity: 0; transform: translate(-50%, -7px); filter: blur(4px); }
-}
-.star-wish-face {
-  grid-area: 1 / 1;
-  display: block;
-  width: 100%;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity .45s ease, transform .45s ease;
-}
-.star-wish[data-state="merry"] .star-wish-merry,
-.star-wish[data-state="blessing"] .star-wish-blessing {
-  opacity: 1;
-  transform: translateY(0);
 }
 .star-wish-to {
   font-family: Georgia, "Times New Roman", serif;
@@ -450,16 +422,6 @@ html, body {
   letter-spacing: .11em;
   color: #ffedc4;
   text-shadow: 0 0 18px rgba(255, 216, 132, .38), 0 2px 12px rgba(0, 0, 0, .92);
-}
-.star-wish-merry {
-  font-family: "Zapfino", "Snell Roundhand", "Apple Chancery", cursive;
-  font-size: clamp(20px, 5.2vw, 30px);
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: .02em;
-  color: #ffe9bb;
-  text-shadow: 0 0 18px rgba(255, 216, 132, .35), 0 2px 12px rgba(0, 0, 0, .9);
-  white-space: nowrap;
 }
 
 /* 屏幕较宽时，标题暂时让位，把干净的夜空留给星语 */
