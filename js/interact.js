@@ -83,7 +83,7 @@ container.addEventListener('wheel', (e) => {
   app.ctrl.targetZoom = Math.max(15, Math.min(40, app.ctrl.targetZoom + e.deltaY * 0.016));
 }, { passive: false });
 
-// 2. 四大主题、四大形态、重播点亮与钻石银河雨
+// 2. 五大主题、四大形态、重播点亮与钻石银河雨
 function selectShape(shapeKey, label) {
   document.querySelectorAll('#shapeGroup .pill').forEach((b) => b.classList.toggle('active', b.dataset.shape === shapeKey));
   document.querySelectorAll('[data-shape-quick]').forEach((b) => b.classList.toggle('active', b.dataset.shapeQuick === shapeKey));

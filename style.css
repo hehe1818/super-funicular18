@@ -163,6 +163,7 @@ html, body {
 .dock-close:hover { color: #fff; }
 .dock-label { font-size: 10px; color: var(--text-sub); letter-spacing: 1.8px; margin-bottom: 6px; }
 .pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pill-grid .pill-wide { grid-column: 1 / -1; }
 .pill, .action-btn {
   border: 1px solid rgba(255, 255, 255, 0.11);
   background: rgba(255, 255, 255, 0.04);

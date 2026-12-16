@@ -40,7 +40,7 @@ const GEM_SPARK_FRAG = `
   }
 `;
 
-// 四套主题通用的五颜六色高定三层碎钻烟花色盘（丰满绚丽、层次分明）
+// 五套主题通用的五颜六色高定三层碎钻烟花色盘（丰满绚丽、层次分明）
 const RAINBOW_FIREWORKS = [
   {
     outer: ['#ff5c9d', '#ffae52', '#ffe875', '#68f5d0', '#5ec8ff', '#c285ff'],
@@ -210,7 +210,7 @@ export function createStarEffects(root, scene, starTex) {
     streams.forEach((st) => { if (!st.active) respawnStream(st, true); });
   }
 
-  // 4. 超大丰满层层叠叠「五颜六色三层高定碎钻牡丹烟花」（520 颗/朵，画面左右高空盛大绽放，4 主题通用）
+  // 4. 超大丰满层层叠叠「五颜六色三层高定碎钻牡丹烟花」（520 颗/朵，画面左右高空盛大绽放，5 主题通用）
   const fwPool = createSparkPool(scene, 7200, dpr);
   let fwSideToggle = -1;
 

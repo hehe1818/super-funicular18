@@ -1,4 +1,4 @@
-// 星钻圣诞树 · 四大珠宝色盘、高密极细星沙与银河涟漪星海坐标生成器
+// 星钻圣诞树 · 五大珠宝色盘、高密极细星沙与银河涟漪星海坐标生成器
 
 export const TREE_BASE_Y = -5.4;
 export const TREE_HEIGHT = 16.0;
@@ -72,6 +72,23 @@ export const THEMES = {
     ribbonColor: '#bdffe4',
     starTint: '#a3ffd9',
     photoRim: '#82f5c7',
+  },
+  aurora: {
+    name: '极光蓝钻',
+    sceneBg: '#020b1f',
+    bgTop: '#010717',
+    bgMid: '#062547',
+    bgBot: '#01040f',
+    accent: '#7ad7ff',
+    titleGlow: 'rgba(89, 195, 255, 0.60)',
+    // 比星海银钻更饱满的冰蓝极光色：通透天蓝与深海蓝交叠，保留亮钻清透感
+    treeColors: ['#7fe7ff', '#46b9ff', '#b2f3ff', '#2f91ff', '#e6fbff', '#63d0ff', '#9adfff'],
+    seaCrest: '#d1f8ff',
+    seaMid: '#3ebaff',
+    seaDeep: '#0d3f86',
+    ribbonColor: '#c7f3ff',
+    starTint: '#a5ecff',
+    photoRim: '#7ad7ff',
   },
 };
 
